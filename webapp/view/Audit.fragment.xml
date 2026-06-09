@@ -1,0 +1,45 @@
+ <core:FragmentDefinition
+        xmlns="sap.m"
+        xmlns:core="sap.ui.core">
+
+        <Dialog id="editDialog" title="Audit Details"
+         contentWidth="30%"  contentHeight="30%"   >
+        <content>
+          
+               <VBox class="sapUiSmallMargin">
+                <!--
+                   <Title text="Audit"   level="H1"
+                    class="sapUiSmallMarginBottom" />    -->
+
+                <!-- Dealer / PO -->
+                <HBox>
+                    <Text  text=" Dealer :  {modelDialog>/Dealer}  / "
+                           class="sapUiTinyMarginBottom " />  
+                    <Text  text="  PO : {modelDialog>/PO}"
+                           class="sapUiTinyMarginBottom " />                                    
+                </HBox>
+                <Text  id="idTextSure" text=" Closing this on dealer`s behalf. Are you Sure ?" 
+                    class="myRedText"  
+                    visible="{modelDialog>/MissingAttachment}" />  
+               
+                <TextArea 
+                        id="idTextComments"
+                        placeholder="Enter your Comments here..."
+                        rows="3"
+                        growing="true"
+                        growingMaxLines="8"
+                        maxLength="300"
+                        showExceededText="true"
+                        liveChange=".onLiveChange"
+                        width="100%" />
+            </VBox>
+
+           
+        </content>
+        <buttons>
+            <Button text="{modelDialog>/buttonText}" press="onSaveChanges"/>
+            <Button text="Cancel" press="onCancelEdit"/>
+        </buttons>
+    </Dialog>
+
+    </core:FragmentDefinition>

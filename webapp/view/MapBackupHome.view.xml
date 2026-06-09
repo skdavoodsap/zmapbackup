@@ -1,0 +1,298 @@
+<mvc:View 
+    controllerName="zmapbackup.controller.MapBackupHome"
+    xmlns:mvc="sap.ui.core.mvc" 
+    displayBlock="true"    
+    xmlns:t="sap.ui.table"
+	xmlns:row="sap.ui.table.rowmodes"
+	xmlns:l="sap.ui.layout"    
+    xmlns:f="sap.ui.layout.form"
+    xmlns:core="sap.ui.core"
+	xmlns:u="sap.ui.unified"	
+    xmlns="sap.m">
+    <Page id="pageMapBackup" showHeader="false" >       
+        <content>
+
+	<HBox>     
+	<VBox class="sapUiSmallMargin">
+
+		<HBox class="sapUiTinyMarginTop " >
+			<CheckBox id="cbAudited" text="Audited"  select="onSelectChkBox" />
+			<CheckBox id="cbMissAttach" text="Missing Attachments"
+					  selected="true" select="onSelectChkBox" />
+			<CheckBox id="cbMarkComplete" text="Complete" select="onSelectChkBox" />
+		</HBox>
+
+		<Toolbar class="sapUiTinyMarginTop " width="100%">
+			<Label text="Dealer PO: " width="7rem" />
+			<!--  <Input id="idDealerPO" value="" width="8rem" />	  -->
+			<!--  selectedKey="{LocalModel>/CustNum}"  -->
+			<Select
+						id="idSelectPO"						
+						visible="true"
+						items="{modelDropDown>/DropdownCollection}"
+						showSecondaryValues="false"
+						width="18rem"
+						class="custMarginMedium"
+						change="onChngDealerPO"
+              		  >
+						<core:ListItem
+							key="{modelDropDown>key}"
+							text="{modelDropDown>Desc}"
+							additionalText="{modelDropDown>Desc}"
+						/>
+              		  </Select>	
+
+		</Toolbar>		
+
+		</VBox>
+		<VBox class="sapUiSmallMargin">		
+		<Toolbar class="sapUiTinyMarginTop " width="100%">
+			<Label text="By Date:"  width="4rem"/>
+				<!-- value="20121108"   -->
+				<DatePicker
+					id="idFromDate"
+					placeholder="From Date"
+					change="handleFromDateChng"					
+					width="8rem"
+					valueFormat="yyyyMMdd"
+					value=""      >
+					</DatePicker>
+					<!-- value="20121108"   -->
+				<DatePicker
+					id="idToDate"
+					placeholder="To Date"
+					change="handleToDateChng"					
+					width="8rem"
+					valueFormat="yyyyMMdd"
+					value=""	>	
+				</DatePicker>
+
+				<Button text="Apply" width="7rem" press="onPressApply"/>		 
+		</Toolbar>
+		<Toolbar class="sapUiTinyMarginTop "  width="25rem">
+			<l:HorizontalLayout>
+				<u:FileUploader
+					width="17rem"
+					id="idFileUploader"
+					name="myFileUpload"
+					uploadUrl="/sap/opu/odata/sap/ZUI_FILEUPLOAD_SRV/FileSet"
+					sendXHR="true"
+					useMultipart="false"			
+					valueStateText="Upload your file"
+					tooltip="Upload your file - Tooltip"
+					uploadComplete="handleUploadComplete">
+					<u:headerParameters>
+						<u:FileUploaderParameter name="slug" id="oDocName" />
+						<u:FileUploaderParameter name="x-csrf-token" id="csrfId" />
+					</u:headerParameters>
+				</u:FileUploader>
+				<Text text=""  width="1rem" />
+					<Button
+						text="Upload File"
+						press="handleUploadPress"/>
+			</l:HorizontalLayout>	
+		</Toolbar>
+			
+	</VBox>
+	</HBox>
+
+			<!--  Table Start  $$$$$$$$$$$$  -->
+                
+			<t:Table
+				id="idMapBackupTable"
+				class="sapUiResponsiveContentPadding sapUiMediumMarginBegin"
+				rows="{modelAttachLOG>/AttachLOGCollection}"                   
+				width="70rem"
+				selectionMode="None"
+				rowSelectionChange="onRowPress"
+			>              
+				<t:extension>
+					<OverflowToolbar style="Clear">
+						<Title id="title01" text="Details"/>  
+						<ToolbarSpacer/>  						
+						<Button
+							icon="sap-icon://decline"
+							tooltip="Clear all filters"
+							press="clearAllFilters"/>                     
+						<ToolbarSeparator/>
+						<SearchField
+							placeholder="Filter"
+							value="{UIModel>/globalFilter}"
+							search="onSearchInvoiceList"
+							width="15rem"/>
+                           
+                            <Image
+                                press="onMapBackupExcelExport"
+                                src="/sap/bc/ui5_ui5/sap/zsharpcss/icons/icon_export_excel.png"
+                                tooltip="Export Report to Excel"
+                            />
+					</OverflowToolbar>
+				</t:extension>
+
+				<t:columns>
+				
+				<t:Column width="3rem"
+				
+					hAlign="Center" >
+					<Label text="Complete" design="Bold"/>
+					<t:template>
+						<!-- Binding 'iconPath' from your model -->
+						<core:Icon src="{modelAttachLOG>SAPIcon}" 
+							press="onImagePress"
+							 />
+					</t:template>
+				</t:Column>
+                    
+					<t:Column
+						id="colStatus"
+						width="6rem"
+						filterProperty="Status"
+						sortProperty="Status"
+						defaultFilterOperator="StartsWith">
+						<Label text="Status"  design="Bold" />
+						<t:template>
+							<Text text="{modelAttachLOG>Status}" wrapping="true" />                            
+						</t:template>
+					</t:Column>
+                    <t:Column
+						width="6rem"
+						sortProperty="PO"
+						filterProperty="PO"
+						defaultFilterOperator="StartsWith">
+						<Label text="PO"  design="Bold" />
+						<t:template>
+							<Text text="{modelAttachLOG>PO}" wrapping="true" />
+						</t:template>
+					</t:Column>
+                    <t:Column
+						width="7rem"
+						filterProperty="Created"
+						sortProperty="Created"
+						defaultFilterOperator="StartsWith">						
+						<Label text="Created"  design="Bold" />
+						<t:template>                          
+                            <Text text="{modelAttachLOG>Created}" wrapping="true" />
+						</t:template>
+					</t:Column>
+                    
+                    <t:Column
+						width="4rem"
+                        hAlign="Left"     
+						filterProperty="Dealer"
+						sortProperty="Dealer"
+						defaultFilterOperator="StartsWith">		
+						<Label text="Dealer" design="Bold" />
+						<t:template >
+							 <Text text="{modelAttachLOG>Dealer}" wrapping="true" />
+						</t:template>
+					</t:Column>
+
+                     <t:Column
+						width="11rem"
+                        hAlign="Left" 
+						filterProperty="ShipTo"						
+						sortProperty="ShipTo"
+						defaultFilterOperator="StartsWith">		
+						<Label text="ShipTo" design="Bold" />
+						<t:template>
+							<Text text="{modelAttachLOG>ShipTo}" wrapping="true" />
+						</t:template>
+					</t:Column>
+
+                    <t:Column
+						width="6rem"
+                        hAlign="Left"
+						filterProperty="Contract"
+						sortProperty="Contract"
+						defaultFilterOperator="StartsWith">			
+						<Label text="Contract"  design="Bold" />
+						<t:template>
+				         	<Text text="{modelAttachLOG>Contract}" wrapping="false" />                       
+
+						</t:template>
+					</t:Column>
+
+                    <t:Column
+						width="11rem"
+                        hAlign="Left"    
+						filterProperty="EndUser"
+						sortProperty="EndUser"
+						defaultFilterOperator="StartsWith">
+
+						<Label text="End User" design="Bold" />
+						<t:template>
+							<Text text="{modelAttachLOG>EndUser}" wrapping="true" />
+						</t:template>
+					</t:Column>
+
+					 <t:Column
+						width="7rem"
+                        hAlign="Left"    
+						filterProperty="EndCustomer"
+						sortProperty="EndCustomer"
+						defaultFilterOperator="StartsWith">		
+						
+						<Label text="End Customer" design="Bold" />
+						<t:template>
+							<Text text="{modelAttachLOG>EndCustomer}" wrapping="false" />
+						</t:template>
+					</t:Column>
+
+					<t:Column width="3rem">
+						<Label text="File" design="Bold"/>
+						<t:template>
+							<!-- Binding 'iconPath' from your model -->
+							<!--
+							<core:Icon src="{modelAttachLOG>fileIcon}" press="onFilePress" />
+							
+							<Link
+                                text="File"
+                                wrapping="false"
+                                href="/sap/opu/odata/sap/ZUI_FILE_TRANSFER_SRV/FileDataSet/(FilePath = '/sec_iaq/SCQ/MAPaudit/' , Filename = '0000136935_PO004938_0001_Sample_Local_Test.pdf')/$value"
+                                target="_blank"
+                            />
+							-->
+							<Link text="File" wrapping="false"  
+								press="onPressOpenFile"
+								visible="{=!${modelAttachLOG>MissingAttachment}}" />
+
+
+						</t:template>
+					</t:Column>
+
+					<t:Column
+						width="7rem"
+                        hAlign="Left"    
+						filterProperty="Comments"
+						sortProperty="Comments"
+						defaultFilterOperator="StartsWith">	
+						<Label text="Comments" design="Bold" />
+						<t:template>
+							<Text text="{modelAttachLOG>Comments}" wrapping="true" />
+						</t:template>
+					</t:Column>
+
+
+					<!--
+					<t:Column
+						width="5rem"
+                        hAlign="Right"    
+						filterProperty="TotalAmount">
+						<Label text="View PDF" design="Bold" />
+						<t:template>
+							<Link text="View PDF" wrapping="false"  press="onLinkPress"/>
+						</t:template>
+					</t:Column>
+					-->
+				</t:columns>
+				<!--
+				<t:footer>
+					<OverflowToolbar id="infobar1"></OverflowToolbar>
+				</t:footer>
+				-->
+			</t:Table>                
+
+			<!--  Table End  $$$$$$$$$$$$$$-->
+        </content>
+    </Page>
+</mvc:View>
